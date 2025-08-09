@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onchain Portfolio - Build Your Decentralized Resume</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 overflow-x-hidden">
+    
+    <div class="fixed inset-0 bg-stars opacity-30"></div>
+    
+    <div class="floating-wallet-btn fixed top-6 right-6 z-50">
+        <button class="connect-wallet-btn glass-card px-6 py-3 rounded-full text-white font-semibold hover:scale-105 transition-all duration-300 shadow-lg">
+            <i class="fas fa-wallet mr-2"></i>
+            <span class="wallet-btn-text">Connect Wallet</span>
+        </button>
+    </div>
+
+    <div class="connection-status-indicator fixed top-6 left-6 z-50" id="connection-status">
+        <div class="status-card glass-card px-4 py-2 rounded-full flex items-center space-x-2 text-sm font-medium">
+            <div class="status-dot" id="status-dot"></div>
+            <span class="status-text" id="status-text">Checking...</span>
+            <div class="status-details hidden" id="status-details">
+                <div class="text-xs opacity-75 mt-1" id="status-subtext"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification-container fixed top-6 left-6 z-40" id="notification-container"></div>
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl relative z-10">
+        
+        <header class="text-center mb-16 animate-fade-in">
+            <div class="glass-card inline-block p-12 rounded-3xl mb-8">
+                <h1 class="text-6xl md:text-7xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-6">
+                    Onchain Portfolio
+                </h1>
+                <p class="text-2xl text-gray-300 max-w-3xl mx-auto mb-8 leading-relaxed">
+                    Build your permanent, decentralized resume on the blockchain. Store achievements, certifications, and milestones that can never be lost or faked.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button class="connect-wallet-btn btn-primary text-lg px-8 py-4">
+                        <i class="fas fa-rocket mr-2"></i>
+                        Get Started Now
+                    </button>
+                    <button id="learn-more-btn" class="btn-secondary text-lg px-8 py-4">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="network-warning" class="hidden mb-8 animate-slide-up">
+            <div class="glass-card border-yellow-400 border p-6 rounded-2xl text-center">
+                <i class="fas fa-exclamation-triangle text-yellow-400 text-3xl mb-4"></i>
+                <h3 class="text-xl font-semibold text-yellow-400 mb-2">Wrong Network Detected</h3>
+                <p class="text-gray-300 mb-4">Please switch to Base Sepolia testnet to continue using the dApp</p>
+                <button id="switch-network" class="btn-primary">
+                    <i class="fas fa-exchange-alt mr-2"></i>
+                    Switch to Base Sepolia
+                </button>
+            </div>
+        </div>
+
+        <div id="features-section" class="mb-16 animate-slide-up">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-white mb-4">Why Choose Onchain Portfolio?</h2>
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto">Experience the future of professional credentialing with blockchain technology</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="feature-card glass-card p-8 rounded-3xl text-center">
+                    <div class="feature-icon mb-6">
+                        <i class="fas fa-shield-alt text-5xl text-cyan-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Permanent & Secure</h3>
+                    <p class="text-gray-300 leading-relaxed">Your achievements are stored permanently on the blockchain, making them tamper-proof and always accessible.</p>
+                </div>
+                
+                <div class="feature-card glass-card p-8 rounded-3xl text-center">
+                    <div class="feature-icon mb-6">
+                        <i class="fas fa-globe text-5xl text-purple-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Globally Accessible</h3>
+                    <p class="text-gray-300 leading-relaxed">Access your portfolio from anywhere in the world. No central authority can restrict or modify your data.</p>
+                </div>
+                
+                <div class="feature-card glass-card p-8 rounded-3xl text-center">
+                    <div class="feature-icon mb-6">
+                        <i class="fas fa-certificate text-5xl text-green-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Verifiable Credentials</h3>
+                    <p class="text-gray-300 leading-relaxed">Every achievement is timestamped and cryptographically verified, providing undeniable proof of authenticity.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="stats-section" class="mb-16 animate-slide-up">
+            <div class="glass-card p-8 rounded-3xl">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-4">Platform Statistics</h2>
+                    <p class="text-gray-300">Real-time data from the blockchain</p>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="stat-card text-center">
+                        <div class="text-4xl font-bold text-cyan-400 mb-2" id="total-users">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <div class="text-gray-400 text-sm">Total Users</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="text-4xl font-bold text-purple-400 mb-2" id="total-achievements-global">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <div class="text-gray-400 text-sm">Total Achievements</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="text-4xl font-bold text-green-400 mb-2" id="total-transactions">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <div class="text-gray-400 text-sm">Transactions</div>
+                    </div>
+                    <div class="stat-card text-center">
+                        <div class="text-4xl font-bold text-pink-400 mb-2">Base</div>
+                        <div class="text-gray-400 text-sm">Network</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="how-it-works" class="mb-16 animate-slide-up">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-white mb-4">How It Works</h2>
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto">Get started in just three simple steps</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="step-card glass-card p-8 rounded-3xl text-center relative">
+                    <div class="step-number">1</div>
+                    <div class="step-icon mb-6">
+                        <i class="fas fa-wallet text-4xl text-cyan-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Connect Your Wallet</h3>
+                    <p class="text-gray-300 mb-6">Connect your MetaMask wallet to get started. We'll help you switch to Base Sepolia if needed.</p>
+                    <button class="connect-wallet-btn btn-primary w-full">
+                        <i class="fas fa-wallet mr-2"></i>
+                        <span class="wallet-btn-text">Connect Wallet</span>
+                    </button>
+                </div>
+                
+                <div class="step-card glass-card p-8 rounded-3xl text-center relative">
+                    <div class="step-number">2</div>
+                    <div class="step-icon mb-6">
+                        <i class="fas fa-plus-circle text-4xl text-purple-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Add Achievements</h3>
+                    <p class="text-gray-300 mb-6">Create entries for your accomplishments, certifications, and professional milestones.</p>
+                    <button class="btn-secondary w-full" disabled>
+                        <i class="fas fa-lock mr-2"></i>
+                        Connect Wallet First
+                    </button>
+                </div>
+                
+                <div class="step-card glass-card p-8 rounded-3xl text-center relative">
+                    <div class="step-number">3</div>
+                    <div class="step-icon mb-6">
+                        <i class="fas fa-share-alt text-4xl text-green-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-4">Share Your Portfolio</h3>
+                    <p class="text-gray-300 mb-6">Share your blockchain-verified achievements with employers, clients, or the community.</p>
+                    <button class="btn-secondary w-full" disabled>
+                        <i class="fas fa-lock mr-2"></i>
+                        Connect Wallet First
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="main-content" class="hidden animate-slide-up">
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                
+                <div class="glass-card p-8 rounded-3xl">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-white">Your Dashboard</h2>
+                        <div class="pulse-dot"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="stat-card">
+                            <div class="text-3xl font-bold text-cyan-400" id="user-achievements">0</div>
+                            <div class="text-gray-400 text-sm">Your Achievements</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="text-3xl font-bold text-purple-400" id="wallet-display">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div class="text-gray-400 text-sm">Connected Wallet</div>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-4 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 rounded-xl border border-cyan-500/30">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-sm text-gray-300">Last Activity</div>
+                                <div class="text-white font-semibold" id="last-activity">Never</div>
+                            </div>
+                            <i class="fas fa-clock text-cyan-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 rounded-3xl">
+                    <h2 class="text-2xl font-bold text-white mb-6">Quick Actions</h2>
+                    <div class="space-y-4">
+                        <button id="open-modal" class="btn-primary w-full text-left">
+                            <i class="fas fa-plus mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Add New Achievement</div>
+                                <div class="text-sm opacity-80">Record your latest accomplishment</div>
+                            </div>
+                        </button>
+                        <button id="view-achievements-btn" class="btn-secondary w-full text-left">
+                            <i class="fas fa-list mr-3"></i>
+                            <div>
+                                <div class="font-semibold">View All Achievements</div>
+                                <div class="text-sm opacity-80">Browse your complete portfolio</div>
+                            </div>
+                        </button>
+                        <button id="share-portfolio-btn" class="btn-secondary w-full text-left">
+                            <i class="fas fa-share-alt mr-3"></i>
+                            <div>
+                                <div class="font-semibold">Share Portfolio</div>
+                                <div class="text-sm opacity-80">Get your shareable link</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 rounded-3xl">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-3xl font-bold text-white">My Achievements</h2>
+                    <div class="achievement-counter">
+                        <span id="achievement-count" class="text-cyan-400 font-bold">0</span>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <div class="flex flex-wrap gap-3">
+                        <button class="filter-btn active" data-filter="all">
+                            <i class="fas fa-th mr-2"></i>All
+                        </button>
+                        <button class="filter-btn" data-filter="recent">
+                            <i class="fas fa-clock mr-2"></i>Recent
+                        </button>
+                        <button class="filter-btn" data-filter="oldest">
+                            <i class="fas fa-history mr-2"></i>Oldest First
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="achievements-container">
+                    <div id="loading-achievements" class="text-center py-12">
+                        <div class="loading-spinner mx-auto mb-4"></div>
+                        <p class="text-gray-400">Loading your achievements...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cta-section" class="mt-16 text-center animate-slide-up">
+            <div class="glass-card p-12 rounded-3xl">
+                <h2 class="text-4xl font-bold text-white mb-4">Ready to Build Your Onchain Portfolio?</h2>
+                <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+                    Join the future of professional credentialing. Start building your permanent, verifiable portfolio today.
+                </p>
+                <button class="connect-wallet-btn btn-primary text-xl px-12 py-4">
+                    <i class="fas fa-rocket mr-2"></i>
+                    Start Building Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="achievement-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3 class="text-2xl font-bold text-white">Add New Achievement</h3>
+                <button id="close-modal" class="text-gray-400 hover:text-white text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="achievement-form" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-trophy mr-2"></i>
+                        Achievement Title
+                    </label>
+                    <input type="text" id="title" name="title" required maxlength="100" 
+                           class="form-input" placeholder="e.g., Completed Web3 Development Course">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-align-left mr-2"></i>
+                        Description
+                    </label>
+                    <textarea id="description" name="description" required maxlength="500" rows="4"
+                              class="form-input" placeholder="Describe your achievement, what you learned, and its significance..."></textarea>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" id="cancel-btn" class="btn-secondary">
+                        Cancel
+                    </button>
+                    <button type="submit" id="submit-btn" class="btn-primary">
+                        <i class="fas fa-plus mr-2"></i>
+                        <span id="submit-text">Add Achievement</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <button class="connect-wallet-btn">
+        <i class="fas fa-wallet mr-2"></i>
+        <span class="wallet-btn-text">Connect Wallet</span>
+    </button>
+    <div id="wallet-display"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
